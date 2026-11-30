@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Khata Voice</title>
+  <meta name="description" content="Voice-first udhaar ledger for kirana shops — lips, gestures and video on device.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Telugu:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body class="has-bg">
+  <a class="skip" href="#counter">Skip to counter</a>
+  <div class="atmosphere" aria-hidden="true"></div>
+
+  <div class="app">
+    <header id="appBar" class="app-bar" data-visible="true">
+      <div class="app-bar-inner">
+        <div class="brand">
+          <span class="logo" aria-hidden="true">ఖ</span>
+          <div class="brand-text">
+            <span class="brand-name">Khata Voice</span>
+            <span class="brand-sub">Voice ledger · on this device</span>
+          </div>
+        </div>
+
+        <div class="bar-center">
+          <div class="bar-search">
+            <label class="sr" for="lang">Language</label>
+            <select id="lang" aria-label="Speak in">
+              <option value="te-IN">తెలుగు</option>
+              <option value="hi-IN">हिन्दी</option>
+              <option value="en-IN">English</option>
+            </select>
+          </div>
+          <label id="engineWrap" class="bar-pill" hidden>
+            <select id="engine" aria-label="Speech engine">
+              <option value="browser">Browser</option>
+              <option value="wispr">Wispr</option>
+            </select>
+          </label>
+          <div id="todayBox" class="today hero-stats"></div>
+        </div>
+
+        <div class="bar-actions">
+          <span class="bar-chip">On device</span>
+          <button id="hideAppBar" class="icon-btn" type="button" aria-label="Hide top bar" title="Hide top bar">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <button id="showAppBar" class="show-bar" type="button" hidden>Show top bar</button>
+
+    <div class="board">
+      <section class="pane stage-pane" aria-label="Live camera">
+        <div class="pane-head">
+          <div class="pane-title">
+            <h2>Live camera</h2>
+            <p>Lips &amp; gestures stay on device</p>
+          </div>
+          <span id="camStatus" class="chip live-chip">Starting…</span>
+        </div>
+
+        <div class="stage" id="stage">
+          <div id="stagePlaceholder" class="stage-placeholder">
+            <p>Starting camera…</p>
+            <span>Allow permission for lips &amp; gestures</span>
+          </div>
+          <video id="video" playsinline muted></video>
+          <canvas id="overlay"></canvas>
+          <span class="live-dot" id="liveDot" hidden>live</span>
+        </div>
+
+        <div class="stage-dock" role="toolbar" aria-label="Stage controls">
+          <button id="mic" class="dock-btn dock-mic" type="button" aria-label="Speak">
+            <svg class="mic-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path fill="currentColor" d="M12 14a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v5a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/>
+            </svg>
+            <span id="micLabel" class="mic-label">Speak</span>
+          </button>
+          <button id="camToggle" class="dock-btn dock-cam" type="button" aria-label="Toggle camera" aria-pressed="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17 10.5V7a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3.5l4 4v-11l-4 4z"/></svg>
+          </button>
+          <button id="blurToggle" class="dock-btn dock-blur" type="button" aria-label="Blur video" aria-pressed="false" title="Blur video">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 4c-4.42 0-8 1.79-8 4v8c0 2.21 3.58 4 8 4s8-1.79 8-4V8c0-2.21-3.58-4-8-4zm0 2c3.31 0 6 .9 6 2s-2.69 2-6 2-6-.9-6-2 2.69-2 6-2zm0 12c-3.31 0-6-.9-6-2v-1.08C7.33 15.6 9.5 16 12 16s4.67-.4 6-1.08V16c0 1.1-2.69 2-6 2z"/></svg>
+          </button>
+        </div>
+
+        <div class="stage-tools">
+          <div id="gestureChip" class="gesture" hidden>
+            <span id="gestureText">Gesture: none</span>
+            <div class="bar"><i id="gestureBar"></i></div>
+          </div>
+
+          <div id="headBox" hidden>
+            <label class="switch"><input id="headToggle" type="checkbox"> Head shake = no</label>
+            <p id="headDebug" class="hint" hidden></p>
+          </div>
+
+          <div id="silentBox" hidden>
+            <label class="switch"><input id="silentToggle" type="checkbox"> Silent mode</label>
+            <div id="silentPanel" hidden>
+              <div class="seg" role="group" aria-label="Silent mode step">
+                <button id="modeCal" type="button" aria-pressed="true">Teach</button>
+                <button id="modeUse" type="button" aria-pressed="false">Use</button>
+              </div>
+              <p id="lipHelp" class="muted"></p>
+              <div id="vocab" class="chips" role="group" aria-label="Words to teach"></div>
+              <button id="mouth" class="mouth" type="button" disabled>Hold &amp; mouth</button>
+              <div id="composer" class="composer" aria-live="polite">customer? · amount?</div>
+              <div id="lipResult" class="muted" aria-live="polite"></div>
+              <div class="row">
+                <button id="backspace" class="ghost" type="button">Undo word</button>
+                <button id="lipClear" class="ghost" type="button">Clear samples</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <section class="speak-pane" id="counter" aria-label="Counter">
+          <div id="noise" class="banner" role="alert" hidden>
+            <div>
+              <strong>Too loud</strong>
+              <p>Switch to silent lips.</p>
+            </div>
+            <button id="noiseBtn" type="button">Silent</button>
+          </div>
+
+          <div class="pane-head">
+            <div class="pane-title">
+              <h2>What we heard</h2>
+              <p>Voice entry</p>
+            </div>
+          </div>
+          <div id="heard" class="heard" aria-live="polite">“Ramesh ki 250 baki”</div>
+          <div class="meter" aria-hidden="true"><i id="level"></i></div>
+          <form id="typed" autocomplete="off">
+            <label for="typedInput" class="sr">Type instead</label>
+            <input id="typedInput" type="text" placeholder="Type entry…" maxlength="120" enterkeyhint="send">
+            <button type="submit">Go</button>
+          </form>
+          <div class="samples-wrap">
+            <p class="eyebrow">Samples</p>
+            <div class="chips" id="demos"></div>
+          </div>
+        </section>
+      </section>
+
+      <aside class="pane book-pane" aria-label="Ledger">
+        <div class="pane-head book-head">
+          <div class="pane-title">
+            <h2>Ledger</h2>
+            <p>Balances on this device</p>
+          </div>
+          <button id="undoBtn" class="book-undo" type="button">Undo</button>
+        </div>
+
+        <div class="book-section balances-section">
+          <div class="book-section-head">
+            <p class="eyebrow recent-label">Balances</p>
+            <span id="ledgerCount" class="book-count"></span>
+          </div>
+          <ul id="ledgerList" class="list balance-list"></ul>
+        </div>
+
+        <div class="recent-block book-section">
+          <div class="book-section-head">
+            <p class="eyebrow recent-label">Recent activity</p>
+          </div>
+          <ul id="historyList" class="list history"></ul>
+        </div>
+
+        <div class="row ledger-foot">
+          <button id="demoLoad" class="ghost" type="button">Load samples</button>
+          <button id="resetBtn" class="ghost" type="button">Clear all</button>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <article id="confirmCard" class="card confirm" hidden aria-live="polite">
+    <p class="eyebrow" id="confirmEyebrow">Confirm</p>
+    <p id="confirmName" class="confirm-name" hidden></p>
+    <div id="confirmText" class="big"></div>
+    <div id="confirmSub" class="sub"></div>
+    <div id="options" class="options"></div>
+    <div class="row actions">
+      <button id="yes" class="ok" type="button">Yes</button>
+      <button id="no" class="bad" type="button">No</button>
+      <button id="swap" class="ghost" type="button" hidden>Credit ↔ payment</button>
+    </div>
+    <p class="hint">Yes / no · thumbs up / palm · or mouth it</p>
+  </article>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

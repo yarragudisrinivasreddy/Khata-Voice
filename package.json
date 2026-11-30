@@ -1,0 +1,18 @@
+{
+  "name": "khata-voice",
+  "version": "0.1.0",
+  "description": "Voice-first udhaar (credit) ledger for kirana shops: voice, silent lip mouthing and customer gestures.",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@mediapipe/tasks-vision": "0.10.14"
+  }
+}

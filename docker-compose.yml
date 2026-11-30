@@ -1,0 +1,10 @@
+services:
+  khata-voice:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      PORT: "3000"
+      # Optional. Leave empty and the app uses browser speech recognition.
+      WISPR_API_KEY: "${WISPR_API_KEY:-}"
+    restart: unless-stopped
