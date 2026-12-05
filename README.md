@@ -1,8 +1,22 @@
 # Khata Voice
 
-A voice-first udhaar (credit) ledger for kirana shops. Say "Ramesh ki 250 baki" and it is written down. When the shop is too loud, mouth the words silently and the phone reads your lips. Customers can answer with a gesture instead of speaking.
+A voice-first udhaar (credit) ledger agent for kirana shops. Say "Ramesh khata 2 kilo rice, 1 oil packet"; Gemini understands it, plain code prices and checks it, and it is written only after a yes. When the shop is too loud, mouth the words and the phone reads your lips. Customers can answer with a gesture.
 
-Built for the Scaler x Wispr Flow "India Runs on Voice" hackathon. Theme: Livelihoods and small business.
+The voice, lip and gesture front end was first built by me for the Scaler x Wispr Flow "India Runs on Voice" hackathon. For "Build with Google Gemini" (PS 02, Voice-Driven Agentic Workflow Automation) this adds the ADK agent, itemised billing, shop rules, stock, WhatsApp receipts, supplier reorder drafts, a cloud audit trail and a measured accuracy test.
+
+## Agent design
+
+```
+speech/audio -> Gemini (ADK LlmAgent) -> one proposal tool -> deterministic core -> confirm (voice, lips, tap, gesture) -> ledger
+                                                                                          \-> Firestore audit, WhatsApp receipt, reorder draft
+```
+
+- Tools: `propose_entry`, `propose_bill`, `get_balance`, `daily_summary`, `draft_reorder`, `ask_shopkeeper`. None can write.
+- Prices, balances and rules (credit limit, repeat entry, large amount, short stock) are computed in `public/js/billing.js`. A flagged entry needs a second confirmation.
+- Each proposal can be approved once, by the shop that created it, within 10 minutes.
+- The ledger lives on the phone (offline-first). Firestore holds proposals and approved transactions.
+- Without cloud access, a rule-based parser handles typed entries and bills; lips and gestures run on the device.
+- With the Gemini engine, the recording (or typed text) plus customer names, balances, recent entries and stock are sent to the server. Video never leaves the phone.
 
 ## Run it
 
@@ -10,7 +24,7 @@ Built for the Scaler x Wispr Flow "India Runs on Voice" hackathon. Theme: Liveli
 docker compose up --build
 ```
 
-Open http://localhost:3000. No keys needed. Without a microphone, use the sample chips or the typed box on the main screen.
+Open http://localhost:3000. No keys needed (set `GOOGLE_API_KEY` to try the agent locally). Without a microphone, use the sample chips or the typed box on the main screen.
 
 Without Docker: `npm ci && npm start`, then open http://localhost:3000. Tests: `npm test`.
 
@@ -29,6 +43,10 @@ Copy `.env.example` to `.env` and set `WISPR_API_KEY` if you have one. Everythin
 
 ## Honest limitations
 
+- The catalogue and prices are a fixed sample list. Receipts and reorders open WhatsApp with the text filled in; a person picks the contact and sends.
+- Lip and gesture accuracy depends on the speaker and light. Use "Accuracy test" to measure it.
+- The credit limit and stock checks use the figures the phone sends; the public demo has no user login.
+
 - Browser speech recognition needs internet. Only lip reading and gestures run fully on-device.
 - Lip reading is speaker-dependent and closed-vocabulary (names, digits, a few commands). It needs a short teaching step, and moustaches or poor light reduce accuracy.
 - Number words are only partly parsed; digits are the reliable path.
@@ -40,7 +58,10 @@ Copy `.env.example` to `.env` and set `WISPR_API_KEY` if you have one. Everythin
 
 ## Layout
 
-- `server.js`: zero-dependency Node server, `/healthz`, `/api/config`, `/api/transcribe`
+- `server.js`: Node server, `/healthz`, `/api/config`, `/api/agent`, `/api/agent/approve`, `/api/transcribe`
+- `agent/`: ADK agent, routes and validation, Firestore store
+- `public/js/billing.js`, `shop.js`, `trials.js`: shop rules, shop UI, accuracy test
+- `DEPLOY.md`: Cloud Run steps
 - `public/js/parser.js`, `ledger.js`: language parsing and ledger logic
 - `public/js/lipmatch.js`, `composer.js`, `gestures.js`, `vision.js`: lips and gestures
 - `public/js/app.js`: wires it together

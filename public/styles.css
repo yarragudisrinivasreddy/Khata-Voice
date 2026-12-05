@@ -713,3 +713,19 @@ body.is-confirming::after {
 }
 
 [hidden] { display: none !important; }
+
+/* Shop: bills, receipts, reorders, stock, accuracy test */
+.book-pane { overflow-y: auto; }
+.book-pane > * { flex-shrink: 0; }
+.shop { display: grid; gap: 8px; }
+.shop-card { background: var(--bg-soft); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 10px; }
+.shop-card.reorder { background: var(--warn-bg); }
+.receipt { font: inherit; white-space: pre-wrap; margin: 6px 0; }
+.wa { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: 12px; background: #047857; color: #fff; font-weight: 700; text-decoration: none; }
+.stock { list-style: none; margin: 6px 0 0; padding: 0; }
+.stock li { display: flex; justify-content: space-between; padding: 3px 0; }
+.stock li.low b { color: var(--warn-ink); }
+.bill-line { grid-column: 1 / -1; text-align: left; }
+.bill-flag { grid-column: 1 / -1; text-align: left; color: var(--warn-ink); font-weight: 700; }
+.trial summary { cursor: pointer; font-weight: 700; padding: 6px 0; }
+.trial-prompt { font-weight: 800; font-size: 16px; margin: 8px 0 0; }

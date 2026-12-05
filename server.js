@@ -1,9 +1,12 @@
-// Zero-dependency static server for Khata Voice, plus an optional Wispr Flow transcription proxy.
-// The app starts and shows its main screen without any secret key. WISPR_API_KEY only enables one extra speech engine.
+// Khata Voice server: static files, the Gemini counter agent (ADK) and an optional Wispr Flow transcription proxy.
+// The app starts and works offline-first without any key; cloud credentials only enable the agent.
 import http from "node:http";
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { agentEnabled } from "./agent/agent.js";
+import { handleAgent, handleApprove, RateLimiter } from "./agent/routes.js";
+import { createStore, MemoryStore } from "./agent/store.js";
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC = path.join(ROOT, "public");
@@ -111,13 +114,29 @@ async function transcribe(req, res, env) {
   }
 }
 
-export function createApp(env = process.env) {
+async function agentRoute(req, res, handler, deps) {
+  if (req.method !== "POST") return sendJson(res, 405, { error: "POST only" });
+  // Cloud Run appends the caller address last, so earlier (spoofable) values are ignored.
+  const ip = String(req.headers["x-forwarded-for"] || req.socket.remoteAddress).split(",").at(-1).trim();
+  if (!deps.limiter.allow(ip)) return sendJson(res, 429, { error: "Too many requests. Wait a minute." });
+  let body;
+  try { body = JSON.parse(await readBody(req, MAX_BODY)); }
+  catch (e) { return sendJson(res, e.status || 400, { error: "Invalid request body" }); }
+  const [status, out] = await handler(body || {}, deps);
+  return sendJson(res, status, out);
+}
+
+export function createApp(env = process.env, { store = new MemoryStore(), run } = {}) {
+  const deps = { env, store, limiter: new RateLimiter() };
+  if (run) Object.assign(deps, { run, enabled: true });
   return http.createServer(async (req, res) => {
     const url = new URL(req.url, "http://localhost");
     const p = url.pathname;
     try {
       if (p === "/healthz") return sendJson(res, 200, { ok: true });
-      if (p === "/api/config") return sendJson(res, 200, { wispr: Boolean(env.WISPR_API_KEY) });
+      if (p === "/api/config") return sendJson(res, 200, { wispr: Boolean(env.WISPR_API_KEY), agent: Boolean(run) || agentEnabled(env) });
+      if (p === "/api/agent") return await agentRoute(req, res, handleAgent, deps);
+      if (p === "/api/agent/approve") return await agentRoute(req, res, handleApprove, deps);
       if (p === "/api/transcribe") {
         if (req.method !== "POST") return sendJson(res, 405, { error: "POST only" });
         return await transcribe(req, res, env);
@@ -138,8 +157,10 @@ export function createApp(env = process.env) {
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const port = Number(process.env.PORT) || 3000;
-  createApp().listen(port, "0.0.0.0", () => {
+  const store = await createStore(process.env);
+  createApp(process.env, { store }).listen(port, "0.0.0.0", () => {
     console.log(`Khata Voice running on http://localhost:${port}`);
+    console.log(agentEnabled(process.env) ? "Gemini counter agent: enabled" : "Gemini counter agent: off, offline parser is used");
     console.log(process.env.WISPR_API_KEY ? "Wispr Flow engine: enabled" : "Wispr Flow engine: off (WISPR_API_KEY not set), browser speech is used");
   });
 }

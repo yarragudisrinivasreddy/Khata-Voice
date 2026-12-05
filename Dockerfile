@@ -1,7 +1,7 @@
 FROM node:22-alpine
 WORKDIR /app
 
-# Install the only dependency (MediaPipe Tasks Vision) from the lockfile.
+# Install production dependencies from the lockfile.
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev
 

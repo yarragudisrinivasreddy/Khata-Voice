@@ -1,7 +1,7 @@
 {
   "name": "khata-voice",
   "version": "0.1.0",
-  "description": "Voice-first udhaar (credit) ledger for kirana shops: voice, silent lip mouthing and customer gestures.",
+  "description": "Voice-first udhaar ledger agent for kirana shops: Gemini ADK agent, itemised bills, silent lip mouthing and customer gestures.",
   "type": "module",
   "main": "server.js",
   "scripts": {
@@ -13,6 +13,9 @@
   },
   "license": "MIT",
   "dependencies": {
-    "@mediapipe/tasks-vision": "0.10.14"
+    "@google-cloud/firestore": "^9.4.1",
+    "@google/adk": "^2.5.0",
+    "@mediapipe/tasks-vision": "0.10.14",
+    "zod": "^4.6.7"
   }
 }

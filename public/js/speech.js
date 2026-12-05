@@ -126,7 +126,8 @@ export class WisprRecorder {
     this.media.start();
   }
 
-  async stopAndTranscribe({ language, dictionary }) {
+  /** Stop recording and return base64 16 kHz mono WAV. */
+  async stopToWav() {
     const blob = await new Promise((resolve) => {
       this.media.onstop = () => resolve(new Blob(this.chunks, { type: this.media.mimeType }));
       this.media.stop();
@@ -140,7 +141,11 @@ export class WisprRecorder {
     src.connect(off.destination);
     src.start();
     const rendered = await off.startRendering();
-    const audio = toBase64(writeWav(rendered.getChannelData(0), 16000));
+    return toBase64(writeWav(rendered.getChannelData(0), 16000));
+  }
+
+  async stopAndTranscribe({ language, dictionary }) {
+    const audio = await this.stopToWav();
     const r = await fetch("/api/transcribe", {
       method: "POST",
       headers: { "Content-Type": "application/json" },

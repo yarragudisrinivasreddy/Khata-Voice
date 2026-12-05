@@ -36,6 +36,7 @@
           </div>
           <label id="engineWrap" class="bar-pill" hidden>
             <select id="engine" aria-label="Speech engine">
+              <option value="gemini">Gemini</option>
               <option value="browser">Browser</option>
               <option value="wispr">Wispr</option>
             </select>
@@ -44,7 +45,7 @@
         </div>
 
         <div class="bar-actions">
-          <span class="bar-chip">On device</span>
+          <span class="bar-chip" id="agentChip">On device</span>
           <button id="hideAppBar" class="icon-btn" type="button" aria-label="Hide top bar" title="Hide top bar">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/></svg>
           </button>
@@ -99,6 +100,22 @@
             <label class="switch"><input id="headToggle" type="checkbox"> Head shake = no</label>
             <p id="headDebug" class="hint" hidden></p>
           </div>
+
+          <details class="trial">
+            <summary>Accuracy test</summary>
+            <div class="row">
+              <button id="trialGestures" class="ghost" type="button">Test gestures</button>
+              <button id="trialLips" class="ghost" type="button">Test lips</button>
+              <button id="trialMiss" class="ghost" type="button" hidden>Not detected</button>
+              <button id="trialStop" class="ghost" type="button" hidden>Stop</button>
+            </div>
+            <p id="trialPrompt" class="trial-prompt" aria-live="polite">Not testing.</p>
+            <pre id="trialStats" class="receipt"></pre>
+            <div class="row">
+              <button id="trialCopy" class="ghost" type="button">Copy results</button>
+              <button id="trialClear" class="ghost" type="button">Reset results</button>
+            </div>
+          </details>
 
           <div id="silentBox" hidden>
             <label class="switch"><input id="silentToggle" type="checkbox"> Silent mode</label>
@@ -172,6 +189,8 @@
           </div>
           <ul id="historyList" class="list history"></ul>
         </div>
+
+        <section id="shop" class="book-section shop" aria-label="Receipts, reorders and stock"></section>
 
         <div class="row ledger-foot">
           <button id="demoLoad" class="ghost" type="button">Load samples</button>

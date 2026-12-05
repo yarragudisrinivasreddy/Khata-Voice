@@ -37,10 +37,10 @@ test("serves JS modules and the MediaPipe wasm with correct types", async () => 
 test("health and config endpoints", async () => {
   await withServer({}, async (base) => {
     assert.deepEqual(await (await fetch(base + "/healthz")).json(), { ok: true });
-    assert.deepEqual(await (await fetch(base + "/api/config")).json(), { wispr: false });
+    assert.deepEqual(await (await fetch(base + "/api/config")).json(), { wispr: false, agent: false });
   });
   await withServer({ WISPR_API_KEY: "x" }, async (base) => {
-    assert.deepEqual(await (await fetch(base + "/api/config")).json(), { wispr: true });
+    assert.deepEqual(await (await fetch(base + "/api/config")).json(), { wispr: true, agent: false });
   });
 });
 
