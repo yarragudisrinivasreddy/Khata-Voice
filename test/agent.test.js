@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { createApp } from "../server.js";
 import { BaseLlm } from "@google/adk";
 import { buildTools, agentEnabled, instruction, runAgent } from "../agent/agent.js";
-import { MemoryStore } from "../agent/store.js";
+import { MemoryStore, firestoreOptions } from "../agent/store.js";
 
 const SHOP = "shop-12345678";
 
@@ -79,4 +79,9 @@ test("ADK runs a tool call through the deterministic core and stops after one mo
 
 test("a model reply without a tool call produces no proposal", async () => {
   await assert.rejects(runAgent({ text: "hello", context: {} }, {}, new ScriptedLlm(null)), /did not produce/);
+});
+
+test("a named Firestore database is used only when configured", () => {
+  assert.deepEqual(firestoreOptions({ GOOGLE_CLOUD_PROJECT: "p" }), { projectId: "p" });
+  assert.deepEqual(firestoreOptions({ GOOGLE_CLOUD_PROJECT: "p", FIRESTORE_DATABASE: "khata" }), { projectId: "p", databaseId: "khata" });
 });

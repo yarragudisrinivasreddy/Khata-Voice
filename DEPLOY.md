@@ -7,7 +7,8 @@ export PROJECT=your-project-id
 export REGION=asia-south1
 gcloud config set project $PROJECT
 gcloud services enable run.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com aiplatform.googleapis.com firestore.googleapis.com
-gcloud firestore databases create --location=$REGION
+# a named Native database, so an existing default database is left untouched
+gcloud firestore databases create --database=khata --location=$REGION --type=firestore-native
 # new projects: let Cloud Build build from source
 NUM=$(gcloud projects describe $PROJECT --format='value(projectNumber)')
 gcloud projects add-iam-policy-binding $PROJECT --member=serviceAccount:$NUM-compute@developer.gserviceaccount.com --role=roles/run.builder
@@ -17,7 +18,7 @@ gcloud projects add-iam-policy-binding $PROJECT --member=serviceAccount:$SA --ro
 gcloud projects add-iam-policy-binding $PROJECT --member=serviceAccount:$SA --role=roles/datastore.user
 gcloud run deploy khata-voice --source . --region $REGION --allow-unauthenticated \
   --service-account $SA --max-instances 2 --memory 512Mi \
-  --set-env-vars GOOGLE_GENAI_USE_ENTERPRISE=true,GOOGLE_CLOUD_PROJECT=$PROJECT,GOOGLE_CLOUD_LOCATION=global,USE_FIRESTORE=true,GEMINI_MODEL=gemini-3.8-flash
+  --set-env-vars GOOGLE_GENAI_USE_ENTERPRISE=true,GOOGLE_CLOUD_PROJECT=$PROJECT,GOOGLE_CLOUD_LOCATION=global,USE_FIRESTORE=true,FIRESTORE_DATABASE=khata,GEMINI_MODEL=gemini-3.8-flash
 ```
 
 ## Check after deploy

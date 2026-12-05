@@ -46,8 +46,14 @@ export class FirestoreStore {
   }
 }
 
+/** Client settings. FIRESTORE_DATABASE picks a named Native database when the default one is not usable. */
+export const firestoreOptions = (env) => ({
+  projectId: env.GOOGLE_CLOUD_PROJECT,
+  ...(env.FIRESTORE_DATABASE ? { databaseId: env.FIRESTORE_DATABASE } : {}),
+});
+
 export async function createStore(env) {
   if (env.USE_FIRESTORE !== "true") return new MemoryStore();
   const { Firestore } = await import("@google-cloud/firestore");
-  return new FirestoreStore(new Firestore({ projectId: env.GOOGLE_CLOUD_PROJECT }));
+  return new FirestoreStore(new Firestore(firestoreOptions(env)));
 }
